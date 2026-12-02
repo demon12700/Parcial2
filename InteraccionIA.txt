@@ -1,0 +1,28 @@
+*esto se hizo al comienzo de la creacion del proyecto*
+
+Javier = dame una idea de un proyecto que siga con estas consignas *se ingreso un screenshot de las consignas del trabajo para empezar el proyecto.*
+
+Aquí tienes una idea pensada para cumplir con todos los requisitos de la consigna (React, Vite, TypeScript estricto sin any, datos locales y base evolutiva para conectar una API real en el final):   Aegis Fleet Command (Panel de Administración de Flota y Naves Espaciales)Una consola de control para gestionar un catálogo de naves espaciales de una flota civil o exploratoria, ideal para escalar después en el examen final con una API pública real de misiones, lanzamientos o cuerpos celestes.
+
+   Modelo de datos (src/types/): Definir interfaces para cada nave (identificador, nombre, clase/categoría como carguero, exploración, interceptora o colonizadora, estado operativo como activa, en tránsito, en mantenimiento o fuera de servicio, autonomía, capacidad de carga y tripulación).
+
+   Datos mock (src/data/): Crear un conjunto inicial variado de naves con fichas técnicas detalladas para probar búsquedas, estados y filtros desde el primer día.
+
+   Componentes y estructura (src/components/): Organizar la interfaz en piezas claras como Header, FilterPanel (o SearchBar), ShipList, ShipCard y ShipDetailModal (o un panel lateral de detalle).
+
+   Filtros en tiempo real e interacción (src/hooks/ y useState):Buscar naves por nombre o matrícula en tiempo real.Filtrar simultáneamente por clase de nave o por estado operativo.
+
+
+------------------------------------------------------------------------ dos conversaciones diferentes con Gemini.
+
+Javier = hola tengo un proyecto de Vite + React y quiero ver si puedes darme un archivo css, dime si entiendes entiendes asi te paso mi css para que lo cambies. *Se introdijeron los archivos principales del proyecto asi la AI tiene informacion de los archivos principales: index.html, main.tsx,app.tsx, archivos en components, type y hooks*
+
+Ai = ¡Sí, entiendo perfectamente! Es un catálogo interactivo de naves y estaciones espaciales, construido con React y TypeScript.
+
+Pásame tu CSS cuando quieras y dime qué cambios buscas (por ejemplo, mejorar el diseño o la layout, hacerlo responsive, ajustar colores/modo oscuro, o mantener intactos ciertos nombres de clases para no romper componentes).
+
+Javier = podriamos crear un css nuevo que hacer 4 cambios para hacer que la pagina se vea mas llamativa, 4 cambios separados asi los hago como commits *Se entrego un index.css para que la AI lo cambie*
+
+AI = ¡Claro! Aquí tienes 4 mejoras visuales concretas y separadas en 4 commits para darle más presencia a Orbital Catalog manteniendo limpio tu index.css: 
+
+*Archivo entregado es el index.css en el proyecto, se copio y pego. no se hicieron cambios luego de esto*
