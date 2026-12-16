@@ -1,5 +1,11 @@
-import type { Nave, VesselListProps } from "../types/naves.ts";
+import type { Rocket } from "../types/RocketsType.ts";
 import { VesselCard } from "./NaveCard.tsx";
+
+interface VesselListProps {
+  vessels: Rocket[];
+  favoriteIds: number[];
+  onToggleFavorite: (id: number) => void;
+}
 
 export function VesselList({
   vessels,
@@ -9,18 +15,18 @@ export function VesselList({
   if (vessels.length === 0) {
     return (
       <p className="empty-state">
-        Ninguna nave coincide con el filtro asignado.
+        Ningún lanzador coincide con el filtro asignado.
       </p>
     );
   }
 
   return (
     <main className="vessel-grid">
-      {vessels.map((nave: Nave) => (
+      {vessels.map((rocket) => (
         <VesselCard
-          key={nave.id}
-          vessel={nave}
-          isFavorite={favoriteIds.includes(nave.id)}
+          key={rocket.id}
+          vessel={rocket}
+          isFavorite={favoriteIds.includes(rocket.id)}
           onToggleFavorite={onToggleFavorite}
         />
       ))}
