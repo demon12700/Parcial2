@@ -1,14 +1,25 @@
 import type { Rocket } from "../types/RocketsType.ts";
 
 const URL = "https://ll.thespacedevs.com/2.2.0/config/launcher/?limit=15";
+const CACHE_KEY = "aegis_launchers_cache_v1";
 
 export async function fetchRockets(): Promise<Rocket[]> {
+  const cached = sessionStorage.getItem(CACHE_KEY);
+  if (cached) {
+    return JSON.parse(cached) as Rocket[];
+  }
+
   const res = await fetch(URL);
-  if (!res.ok) throw new Error(`Error ${res.status}`);
+  if (res.ok === false) {
+    if (res.status === 429) {
+      throw new Error("Límite de peticiones alcanzado (429). Esperá un momento y recargá.");
+    }
+    throw new Error(`Error ${res.status}`);
+  }
 
   const data = await res.json();
 
-  return (data.results ?? []).map((item: Record<string, unknown>): Rocket => {
+  const mapped: Rocket[] = (data.results ?? []).map((item: Record<string, unknown>): Rocket => {
     const rawMfg = item.manufacturer;
     const manufacturer =
       typeof rawMfg === "string"
@@ -32,4 +43,10 @@ export async function fetchRockets(): Promise<Rocket[]> {
       wiki_url: String(item.wiki_url ?? ""),
     };
   });
+
+  if (mapped.length > 0) {
+    sessionStorage.setItem(CACHE_KEY, JSON.stringify(mapped));
+  }
+
+  return mapped;
 }
