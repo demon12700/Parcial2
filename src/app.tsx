@@ -1,41 +1,88 @@
-import { MOCK_VESSELS } from "./data/mockDataNaves.ts";
-import { useVesselFilters } from "./hooks/usoNaveFiltros.ts";
+import { useEffect, useMemo, useState } from "react";
+import type { Rocket } from "./types/RocketsType.ts";
+import type { NaveCategoria } from "./types/naves.ts";
+import { fetchRockets } from "./data/rockets.ts";
 import { Header } from "./components/Header.tsx";
 import { FilterPanel } from "./components/FilterPanel.tsx";
-import { VesselList } from "./components/naveList.tsx";
+import { VesselCard } from "./components/NaveCard.tsx";
 
 export function App() {
-  const {
-    filteredVessels,
-    searchQuery,
-    setSearchQuery,
-    selectedCategory,
-    setSelectedCategory,
-    onlyFavorites,
-    setOnlyFavorites,
-    favoriteIds,
-    handleToggleFavorite,
-    handleResetFilters,
-  } = useVesselFilters(MOCK_VESSELS);
+  const [rockets, setRockets] = useState<Rocket[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState<NaveCategoria | "All">("All");
+  const [onlyFavorites, setOnlyFavorites] = useState(false);
+  const [favoriteIds, setFavoriteIds] = useState<number[]>([]);
+
+  useEffect(() => {
+    fetchRockets()
+      .then(setRockets)
+      .catch((err: Error) => setError(err.message))
+      .finally(() => setLoading(false));
+  }, []);
+
+  const filteredRockets = useMemo(() => {
+    const query = searchQuery.trim().toLowerCase();
+
+    return rockets.filter((rocket) => {
+      const matchesSearch =
+        !query ||
+        rocket.full_name.toLowerCase().includes(query) ||
+        rocket.name.toLowerCase().includes(query) ||
+        (rocket.manufacturer ?? "").toLowerCase().includes(query);
+
+      const matchesCategory =
+        selectedCategory === "All" ||
+        (selectedCategory === "Scout" && rocket.reusable) ||
+        (selectedCategory === "Carga" && !rocket.reusable) ||
+        rocket.family.toLowerCase().includes(selectedCategory.toLowerCase());
+
+      const matchesFavorite = !onlyFavorites || favoriteIds.includes(rocket.id);
+
+      return matchesSearch && matchesCategory && matchesFavorite;
+    });
+  }, [rockets, searchQuery, selectedCategory, onlyFavorites, favoriteIds]);
+
+  const toggleFavorite = (id: number) => {
+    setFavoriteIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const resetFilters = () => {
+    setSearchQuery("");
+    setSelectedCategory("All");
+    setOnlyFavorites(false);
+  };
+
+  if (loading) return <p className="empty-state">Cargando rockets...</p>;
+  if (error) return <p className="empty-state">Error: {error}</p>;
 
   return (
     <div className="app-container">
       <Header
-        totalCount={filteredVessels.length}
+        totalCount={filteredRockets.length}
         favoritesCount={favoriteIds.length}
       />
       <FilterPanel
         filters={{ searchQuery, selectedCategory, onlyFavorites }}
         onSearchChange={setSearchQuery}
         onCategoryChange={setSelectedCategory}
-        onToggleFavorites={(): void => setOnlyFavorites((prev: boolean): boolean => !prev)}
-        onResetFilters={handleResetFilters}
+        onToggleFavorites={() => setOnlyFavorites((prev) => !prev)}
+        onResetFilters={resetFilters}
       />
-      <VesselList
-        vessels={filteredVessels}
-        favoriteIds={favoriteIds}
-        onToggleFavorite={handleToggleFavorite}
-      />
+      <main className="vessel-grid">
+        {filteredRockets.map((rocket) => (
+          <VesselCard
+            key={rocket.id}
+            vessel={rocket}
+            isFavorite={favoriteIds.includes(rocket.id)}
+            onToggleFavorite={toggleFavorite}
+          />
+        ))}
+      </main>
     </div>
   );
 }
