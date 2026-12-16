@@ -32,7 +32,7 @@ export async function fetchRockets(): Promise<Rocket[]> {
 
     return {
       id: Number(item.id),
-      name,
+      name: String(item.name),
       manufacturer: manufacturer || null,
       family: String(item.family ?? ""),
       full_name: String(item.full_name ?? name),
