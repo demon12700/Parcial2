@@ -57,7 +57,6 @@ body {
 }
 
 .header-with-telemetry {
-  flex-wrap: nowrap;
   flex-direction: column;
   align-items: stretch;
   gap: 1rem;
@@ -215,19 +214,6 @@ body {
 
 .vessel-card button:hover {
   background: rgba(251, 191, 36, 0.22);
-}
-
-.main-layout {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(300px, 1fr);
-  gap: 1.5rem;
-  align-items: start;
-}
-
-@media (max-width: 760px) {
-  .main-layout {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 
 aside .vessel-grid {
