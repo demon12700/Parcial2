@@ -1,7 +1,21 @@
 import type { Rocket } from "../types/RocketsType.ts";
 
 const URL = "https://ll.thespacedevs.com/2.2.0/config/launcher/?limit=15";
-const CACHE_KEY = "aegis_launchers_cache_v1";
+const CACHE_KEY = "aegis_launchers_cache_v2";
+
+function toNullableNumber(val: unknown): number | null {
+  if (typeof val === "number" && Number.isFinite(val)) return val;
+  if (typeof val === "string" && val.trim() !== "") {
+    const parsed = Number(val);
+    return Number.isFinite(parsed) ? parsed : null;
+  }
+  return null;
+}
+
+function toNullableBoolean(val: unknown): boolean | null {
+  if (typeof val === "boolean") return val;
+  return null;
+}
 
 export async function fetchRockets(): Promise<Rocket[]> {
   const cached = sessionStorage.getItem(CACHE_KEY);
@@ -10,7 +24,7 @@ export async function fetchRockets(): Promise<Rocket[]> {
   }
 
   const res = await fetch(URL);
-  if (res.ok === false) {
+  if (!res.ok) {
     if (res.status === 429) {
       throw new Error("Límite de peticiones alcanzado (429). Esperá un momento y recargá.");
     }
@@ -32,12 +46,17 @@ export async function fetchRockets(): Promise<Rocket[]> {
 
     return {
       id: Number(item.id),
-      name: String(item.name),
+      name,
+      full_name: String(item.full_name ?? name),
       manufacturer: manufacturer || null,
       family: String(item.family ?? ""),
-      full_name: String(item.full_name ?? name),
       variant: String(item.variant ?? ""),
+      active: toNullableBoolean(item.active),
       reusable: Boolean(item.reusable),
+      leo_capacity: toNullableNumber(item.leo_capacity),
+      total_launch_count: toNullableNumber(item.total_launch_count),
+      successful_launch_count: toNullableNumber(item.successful_launch_count),
+      description: String(item.description ?? ""),
       image_url: String(item.image_url ?? ""),
       info_url: String(item.info_url ?? ""),
       wiki_url: String(item.wiki_url ?? ""),
