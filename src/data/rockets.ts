@@ -1,7 +1,7 @@
-import type { Rocket } from "../types/RocketsType.ts";
+import type { Rocket, RocketState } from "../types/RocketsType.ts";
 
 const URL = "https://ll.thespacedevs.com/2.2.0/config/launcher/?limit=15";
-const CACHE_KEY = "aegis_launchers_cache_v2";
+const CACHE_KEY = "aegis_launchers_cache_v3";
 
 function toNullableNumber(val: unknown): number | null {
   if (typeof val === "number" && Number.isFinite(val)) return val;
@@ -43,6 +43,8 @@ export async function fetchRockets(): Promise<Rocket[]> {
           : null;
 
     const name = String(item.name ?? "Sin nombre");
+    const active = toNullableBoolean(item.active);
+    const state: RocketState = active === true ? "Activo" : "Inactivo";
 
     return {
       id: Number(item.id),
@@ -51,7 +53,8 @@ export async function fetchRockets(): Promise<Rocket[]> {
       manufacturer: manufacturer || null,
       family: String(item.family ?? ""),
       variant: String(item.variant ?? ""),
-      active: toNullableBoolean(item.active),
+      active,
+      state,
       reusable: Boolean(item.reusable),
       leo_capacity: toNullableNumber(item.leo_capacity),
       total_launch_count: toNullableNumber(item.total_launch_count),
