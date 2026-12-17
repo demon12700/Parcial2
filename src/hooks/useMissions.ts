@@ -5,56 +5,34 @@ import type { MissionAssignment, NewMissionInput } from "../types/MissionType.ts
 const MISSIONS_STORAGE_KEY = "aegis_assigned_missions_v1";
 const HISTORY_STORAGE_KEY = "aegis_completed_missions_v1";
 
-function loadSavedMissions(): Record<number, MissionAssignment> {
-  try {
-    const raw = localStorage.getItem(MISSIONS_STORAGE_KEY);
-    if (!raw) return {};
-    return JSON.parse(raw) as Record<number, MissionAssignment>;
-  } catch {
-    return {};
-  }
-}
+function useStoredState<T>(key: string, initialValue: T) {
+  const [value, setValue] = useState<T>(() => {
+    try {
+      const raw = localStorage.getItem(key);
+      return raw ? (JSON.parse(raw) as T) : initialValue;
+    } catch {
+      return initialValue;
+    }
+  });
 
-function loadCompletedMissions(): MissionAssignment[] {
-  try {
-    const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
-    if (!raw) return [];
-    return JSON.parse(raw) as MissionAssignment[];
-  } catch {
-    return [];
-  }
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, JSON.stringify(value));
+    } catch {
+      // Si no se puede guardar, la app sigue funcionando en memoria.
+    }
+  }, [key, value]);
+
+  return [value, setValue] as const;
 }
 
 export function useMissions(baseRockets: Rocket[]) {
-  const [missionsByRocketId, setMissionsByRocketId] = useState<
+  const [missionsByRocketId, setMissionsByRocketId] = useStoredState<
     Record<number, MissionAssignment>
-  >(() => loadSavedMissions());
-
-  const [completedMissions, setCompletedMissions] = useState<MissionAssignment[]>(
-    () => loadCompletedMissions()
-  );
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(
-        MISSIONS_STORAGE_KEY,
-        JSON.stringify(missionsByRocketId)
-      );
-    } catch {
-      return;
-    }
-  }, [missionsByRocketId]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(
-        HISTORY_STORAGE_KEY,
-        JSON.stringify(completedMissions)
-      );
-    } catch {
-      return;
-    }
-  }, [completedMissions]);
+  >(MISSIONS_STORAGE_KEY, {});
+  const [completedMissions, setCompletedMissions] = useStoredState<
+    MissionAssignment[]
+  >(HISTORY_STORAGE_KEY, []);
 
   const rocketsWithMissionState = useMemo<Rocket[]>(() => {
     return baseRockets.map((rocket) =>
@@ -64,10 +42,7 @@ export function useMissions(baseRockets: Rocket[]) {
     );
   }, [baseRockets, missionsByRocketId]);
 
-  const activeMissions = useMemo(
-    () => Object.values(missionsByRocketId),
-    [missionsByRocketId]
-  );
+  const activeMissions = Object.values(missionsByRocketId);
 
   const assignMission = (
     rocketId: number,
@@ -119,12 +94,6 @@ export function useMissions(baseRockets: Rocket[]) {
   const restoreInitialFleet = () => {
     setMissionsByRocketId({});
     setCompletedMissions([]);
-    try {
-      localStorage.removeItem(MISSIONS_STORAGE_KEY);
-      localStorage.removeItem(HISTORY_STORAGE_KEY);
-    } catch {
-      return;
-    }
   };
 
   return {

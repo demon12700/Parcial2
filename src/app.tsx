@@ -5,7 +5,7 @@ import { useUpcomingLaunches } from "./hooks/useUpcomingLaunches.ts";
 import { useMissions } from "./hooks/useMissions.ts";
 import { Header } from "./components/Header.tsx";
 import { FilterPanel } from "./components/FilterPanel.tsx";
-import { VesselCard } from "./components/NaveCard.tsx";
+import { VesselList } from "./components/naveList.tsx";
 import { LaunchList } from "./components/LaunchList.tsx";
 import { MissionLog } from "./components/MissionLog.tsx";
 import { ShipDetailModal } from "./components/ShipDetailModal.tsx";
@@ -46,7 +46,7 @@ export function App() {
   );
 
   const loading = loadingLaunchers || loadingLaunches;
-  const error = launchersError ?? launchesError;
+  const error = launchersError;
 
   const selectedVessel = useMemo(
     () => rockets.find((r) => r.id === selectedVesselId) ?? null,
@@ -156,27 +156,14 @@ export function App() {
         />
       </div>
 
-      <div
-        className="main-layout no-print"
-        style={{
-          display: "grid",
-          gridTemplateColumns: "minmax(0, 3fr) minmax(300px, 1fr)",
-          gap: "1.5rem",
-          alignItems: "start",
-        }}
-      >
+      <div className="main-layout no-print">
         <section ref={rocketsSectionRef} aria-label="Rockets">
-          <main className="vessel-grid">
-            {filteredRockets.map((rocket) => (
-              <VesselCard
-                key={rocket.id}
-                vessel={rocket}
-                isFavorite={favoriteIds.includes(rocket.id)}
-                onToggleFavorite={toggleFavorite}
-                onSelectVessel={(v) => setSelectedVesselId(v.id)}
-              />
-            ))}
-          </main>
+          <VesselList
+            vessels={filteredRockets}
+            favoriteIds={favoriteIds}
+            onToggleFavorite={toggleFavorite}
+            onSelectVessel={(v) => setSelectedVesselId(v.id)}
+          />
         </section>
 
         <aside aria-label="Upcoming Launches">
@@ -188,7 +175,11 @@ export function App() {
               paddingRight: "0.25rem",
             }}
           >
-            <LaunchList launches={launches} />
+            {launchesError ? (
+              <p className="empty-state">Error: {launchesError}</p>
+            ) : (
+              <LaunchList launches={launches} />
+            )}
           </div>
         </aside>
       </div>
