@@ -1,184 +1,337 @@
 :root {
-    --bg-space: #070b14;
-    --bg-panel: #0f172a;
-    --bg-card: #131c31;
-    --text-main: #f1f5f9;
-    --text-muted: #94a3b8;
-    --border-subtle: #1e293b;
-    --accent-cyan: #38bdf8;
-    --accent-gold: #fbbf24;
-  }
-  
-  * {
-    box-sizing: border-box;
-  }
-  
+  --bg-space: #070b14;
+  --bg-panel: #0f172a;
+  --bg-card: #131c31;
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+  --border-subtle: #1e293b;
+  --accent-cyan: #38bdf8;
+  --accent-gold: #fbbf24;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(circle at top, rgba(56, 189, 248, 0.12), transparent 45%),
+    var(--bg-space);
+  color: var(--text-main);
+  font-family: system-ui, -apple-system, sans-serif;
+  min-height: 100vh;
+}
+
+.app-container {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 2rem 1.25rem;
+}
+
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 1.5rem;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-left: 4px solid var(--accent-cyan);
+  border-radius: 12px;
+}
+
+.header h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  letter-spacing: 0.04em;
+  color: var(--accent-cyan);
+}
+
+.header p {
+  margin: 0.25rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.95rem;
+}
+
+.header-with-telemetry {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 1rem;
+}
+
+.header-top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.header-btn {
+  padding: 0.6rem 0.95rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-space);
+  color: var(--text-main);
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.header-btn:hover {
+  border-color: var(--accent-cyan);
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.header-btn:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 1px;
+}
+
+.header-telemetry {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 0.75rem;
+  padding-top: 0.85rem;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.telemetry-pill {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+  padding: 0.65rem 0.9rem;
+  background: var(--bg-space);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+}
+
+.telemetry-label {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+
+.telemetry-value {
+  font-size: 1.15rem;
+  color: var(--accent-cyan);
+}
+
+.filter-panel {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  padding: 1rem;
+  margin-bottom: 1.75rem;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+}
+
+.filter-panel input,
+.filter-panel select,
+.filter-panel button {
+  padding: 0.6rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-space);
+  color: var(--text-main);
+  font-size: 0.95rem;
+}
+
+.filter-panel input {
+  flex: 1 1 220px;
+}
+
+.filter-panel input:focus,
+.filter-panel select:focus,
+.filter-panel button:focus-visible {
+  outline: 2px solid var(--accent-cyan);
+  outline-offset: 1px;
+}
+
+.filter-panel button {
+  cursor: pointer;
+  font-weight: 600;
+  transition: background-color 0.2s ease, border-color 0.2s ease;
+}
+
+.filter-panel button:hover {
+  border-color: var(--accent-cyan);
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.vessel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 1.15rem;
+}
+
+.vessel-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  padding: 1.15rem;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.vessel-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--accent-cyan);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
+}
+
+.vessel-card h3 {
+  margin: 0;
+  font-size: 1.1rem;
+  color: var(--text-main);
+}
+
+.vessel-card p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+}
+
+.vessel-card button {
+  margin-top: 0.25rem;
+  padding: 0.55rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid rgba(251, 191, 36, 0.45);
+  background: rgba(251, 191, 36, 0.12);
+  color: var(--accent-gold);
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.15s ease;
+}
+
+.vessel-card button:hover {
+  background: rgba(251, 191, 36, 0.22);
+}
+
+aside .vessel-grid {
+  grid-template-columns: 1fr;
+}
+
+.mission-log {
+  margin-top: 2rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--bg-panel);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+}
+
+.mission-log-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.mission-log-header h2 {
+  margin: 0;
+  color: var(--accent-cyan);
+}
+
+.mission-log-header p {
+  margin: 0.25rem 0 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+
+.mission-log-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.mission-log-item {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.95rem 1.1rem;
+  border-radius: 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+}
+
+.mission-log-item.is-active {
+  border-left: 4px solid var(--accent-gold);
+}
+
+.mission-log-item.is-completed {
+  border-left: 4px solid #22c55e;
+  opacity: 0.85;
+}
+
+.mission-log-item h3 {
+  margin: 0 0 0.25rem;
+  font-size: 1.05rem;
+}
+
+.mission-log-item p {
+  margin: 0.15rem 0;
+  font-size: 0.88rem;
+  color: var(--text-muted);
+}
+
+.mission-log-item button {
+  padding: 0.5rem 0.9rem;
+  border-radius: 8px;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+  background: rgba(56, 189, 248, 0.12);
+  color: var(--accent-cyan);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mission-log-item button:hover {
+  background: rgba(56, 189, 248, 0.22);
+}
+
+.empty-state {
+  text-align: center;
+  padding: 2.5rem 1rem;
+  background: var(--bg-panel);
+  border: 1px dashed var(--border-subtle);
+  border-radius: 12px;
+  color: var(--text-muted);
+}
+
+@media print {
   body {
-    margin: 0;
-    background:
-      radial-gradient(circle at top, rgba(56, 189, 248, 0.12), transparent 45%),
-      var(--bg-space);
-    color: var(--text-main);
-    font-family: system-ui, -apple-system, sans-serif;
-    min-height: 100vh;
-  }
-  
-  .app-container {
-    max-width: 1120px;
-    margin: 0 auto;
-    padding: 2rem 1.25rem;
+    background: #ffffff;
+    color: #111827;
   }
 
-  .header {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    padding: 1.25rem 1.5rem;
-    margin-bottom: 1.5rem;
-    background: var(--bg-panel);
-    border: 1px solid var(--border-subtle);
-    border-left: 4px solid var(--accent-cyan);
-    border-radius: 12px;
-  }
-  
-  .header h1 {
-    margin: 0;
-    font-size: 1.75rem;
-    letter-spacing: 0.04em;
-    color: var(--accent-cyan);
-  }
-  
-  .header p {
-    margin: 0.25rem 0 0;
-    color: var(--text-muted);
-    font-size: 0.95rem;
+  .no-print {
+    display: none !important;
   }
 
-  .filter-panel {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    padding: 1rem;
-    margin-bottom: 1.75rem;
-    background: var(--bg-panel);
-    border: 1px solid var(--border-subtle);
-    border-radius: 12px;
-  }
-  
-  .filter-panel input,
-  .filter-panel select,
-  .filter-panel button {
-    padding: 0.6rem 0.9rem;
-    border-radius: 8px;
-    border: 1px solid var(--border-subtle);
-    background: var(--bg-space);
-    color: var(--text-main);
-    font-size: 0.95rem;
-  }
-  
-  .filter-panel input {
-    flex: 1 1 220px;
-  }
-  
-  .filter-panel input:focus,
-  .filter-panel select:focus,
-  .filter-panel button:focus-visible {
-    outline: 2px solid var(--accent-cyan);
-    outline-offset: 1px;
-  }
-  
-  .filter-panel button {
-    cursor: pointer;
-    font-weight: 600;
-    transition: background-color 0.2s ease, border-color 0.2s ease;
-  }
-  
-  .filter-panel button:hover {
-    border-color: var(--accent-cyan);
-    background: rgba(56, 189, 248, 0.12);
+  .header,
+  .telemetry-pill,
+  .mission-log,
+  .mission-log-item {
+    background: #ffffff;
+    color: #111827;
+    border-color: #d1d5db;
   }
 
-  .vessel-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-    gap: 1.15rem;
+  .telemetry-value,
+  .telemetry-label,
+  .header p,
+  .mission-log-header p,
+  .mission-log-item p {
+    color: #374151;
   }
-  
-  .vessel-card {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: 0.75rem;
-    background: var(--bg-card);
-    border: 1px solid var(--border-subtle);
-    border-radius: 12px;
-    padding: 1.15rem;
-    transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-  }
-  
-  .vessel-card:hover {
-    transform: translateY(-4px);
-    border-color: var(--accent-cyan);
-    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.35);
-  }
-  
-  .vessel-card h3 {
-    margin: 0;
-    font-size: 1.1rem;
-    color: var(--text-main);
-  }
-  
-  .vessel-card p {
-    margin: 0;
-    font-size: 0.9rem;
-    color: var(--text-muted);
-  }
-  
-  .vessel-card button {
-    margin-top: 0.25rem;
-    padding: 0.55rem 0.85rem;
-    border-radius: 8px;
-    border: 1px solid rgba(251, 191, 36, 0.45);
-    background: rgba(251, 191, 36, 0.12);
-    color: var(--accent-gold);
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.2s ease, transform 0.15s ease;
-  }
-  
-  .vessel-card button:hover {
-    background: rgba(251, 191, 36, 0.22);
-  }
-  
-  .empty-state {
-    text-align: center;
-    padding: 2.5rem 1rem;
-    background: var(--bg-panel);
-    border: 1px dashed var(--border-subtle);
-    border-radius: 12px;
-    color: var(--text-muted);
-  }
-
-  .header-btn {
-    padding: 0.6rem 0.95rem;
-    border-radius: 8px;
-    border: 1px solid var(--border-subtle);
-    background: var(--bg-space);
-    color: var(--text-main);
-    font-size: 0.9rem;
-    font-weight: 600;
-    cursor: pointer;
-    transition: background-color 0.2s ease, border-color 0.2s ease;
-  }
-  
-  .header-btn:hover {
-    border-color: var(--accent-cyan);
-    background: rgba(56, 189, 248, 0.12);
-  }
-  
-  .header-btn:focus-visible {
-    outline: 2px solid var(--accent-cyan);
-    outline-offset: 1px;
-  }
+}
