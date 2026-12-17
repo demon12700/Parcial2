@@ -160,3 +160,25 @@
     border-radius: 12px;
     color: var(--text-muted);
   }
+
+  .header-btn {
+    padding: 0.6rem 0.95rem;
+    border-radius: 8px;
+    border: 1px solid var(--border-subtle);
+    background: var(--bg-space);
+    color: var(--text-main);
+    font-size: 0.9rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s ease, border-color 0.2s ease;
+  }
+  
+  .header-btn:hover {
+    border-color: var(--accent-cyan);
+    background: rgba(56, 189, 248, 0.12);
+  }
+  
+  .header-btn:focus-visible {
+    outline: 2px solid var(--accent-cyan);
+    outline-offset: 1px;
+  }

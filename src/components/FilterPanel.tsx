@@ -21,7 +21,6 @@ interface RocketFilterPanelProps {
 const ROCKET_STATES: Array<RocketState | "All"> = [
   "All",
   "Activo",
-  "Inactivo",
   "En misión",
 ];
 

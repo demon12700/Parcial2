@@ -1,12 +1,35 @@
-import type { HeaderProps } from "../types/naves.ts";
+interface HeaderProps {
+  totalCount: number;
+  favoritesCount: number;
+  missionsCount?: number;
+  onRestoreFleet?: () => void;
+}
 
-export function Header({ totalCount, favoritesCount }: HeaderProps) {
+export function Header({
+  totalCount,
+  favoritesCount,
+  missionsCount = 0,
+  onRestoreFleet,
+}: HeaderProps) {
   return (
     <header className="header">
-      <h1>Orbital Catalog</h1>
-      <p>
-        Showing {totalCount} vessels | Favorites: {favoritesCount}
-      </p>
+      <div>
+        <h1>Orbital Catalog</h1>
+        <p>
+          Showing {totalCount} vessels | Favorites: {favoritesCount} | Misiones asignadas:{" "}
+          {missionsCount}
+        </p>
+      </div>
+
+      {onRestoreFleet && (
+        <button
+          type="button"
+          className="header-btn"
+          onClick={onRestoreFleet}
+        >
+          Restaurar estado inicial de flota
+        </button>
+      )}
     </header>
   );
 }

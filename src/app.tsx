@@ -1,15 +1,32 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Rocket, RocketState } from "./types/RocketsType.ts";
 import type { Launch } from "./types/launchesType.ts";
+import type { MissionAssignment, NewMissionInput } from "./types/MissionType.ts";
 import { fetchRockets } from "./data/rockets.ts";
 import { fetchLaunches } from "./data/Launches.ts";
 import { Header } from "./components/Header.tsx";
 import { FilterPanel } from "./components/FilterPanel.tsx";
 import { VesselCard } from "./components/NaveCard.tsx";
 import { LaunchList } from "./components/LaunchList.tsx";
+import { ShipDetailModal } from "./components/ShipDetailModal.tsx";
+
+const MISSIONS_STORAGE_KEY = "aegis_assigned_missions_v1";
+
+function loadSavedMissions(): Record<number, MissionAssignment> {
+  try {
+    const raw = localStorage.getItem(MISSIONS_STORAGE_KEY);
+    if (!raw) return {};
+    return JSON.parse(raw) as Record<number, MissionAssignment>;
+  } catch {
+    return {};
+  }
+}
 
 export function App() {
-  const [rockets, setRockets] = useState<Rocket[]>([]);
+  const [baseRockets, setBaseRockets] = useState<Rocket[]>([]);
+  const [missionsByRocketId, setMissionsByRocketId] = useState<Record<number, MissionAssignment>>(
+    () => loadSavedMissions()
+  );
   const [launches, setLaunches] = useState<Launch[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -19,6 +36,7 @@ export function App() {
   const [selectedState, setSelectedState] = useState<RocketState | "All">("All");
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [favoriteIds, setFavoriteIds] = useState<number[]>([]);
+  const [selectedVesselId, setSelectedVesselId] = useState<number | null>(null);
 
   const rocketsSectionRef = useRef<HTMLElement | null>(null);
   const [launchesMaxHeight, setLaunchesMaxHeight] = useState<number | undefined>(undefined);
@@ -26,12 +44,33 @@ export function App() {
   useEffect(() => {
     Promise.all([fetchRockets(), fetchLaunches()])
       .then(([rocketsData, launchesData]) => {
-        setRockets(rocketsData);
+        setBaseRockets(rocketsData);
         setLaunches(launchesData);
       })
       .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false));
   }, []);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(MISSIONS_STORAGE_KEY, JSON.stringify(missionsByRocketId));
+    } catch {
+      // Ignorar errores de cuota/almacenamiento si ocurren
+    }
+  }, [missionsByRocketId]);
+
+  const rockets = useMemo<Rocket[]>(() => {
+    return baseRockets.map((rocket) =>
+      missionsByRocketId[rocket.id]
+        ? { ...rocket, state: "En misión" }
+        : rocket
+    );
+  }, [baseRockets, missionsByRocketId]);
+
+  const selectedVessel = useMemo(
+    () => rockets.find((r) => r.id === selectedVesselId) ?? null,
+    [rockets, selectedVesselId]
+  );
 
   const families = useMemo(() => {
     const unique = new Set(
@@ -81,6 +120,47 @@ export function App() {
     return () => observer.disconnect();
   }, [loading, error, filteredRockets.length]);
 
+  const handleAssignMission = (rocketId: number, mission: NewMissionInput): string | null => {
+    const target = rockets.find((r) => r.id === rocketId);
+    if (!target) return "Vehículo no encontrado.";
+    if (target.state !== "Activo") {
+      return `El vehículo está "${target.state}" y no puede recibir nuevas misiones.`;
+    }
+    if (target.leo_capacity === null || target.leo_capacity <= 0) {
+      return "El vehículo no tiene capacidad LEO máxima válida.";
+    }
+    if (mission.payloadKg <= 0 || mission.payloadKg > target.leo_capacity) {
+      return `La carga útil debe estar entre 1 kg y ${target.leo_capacity.toLocaleString()} kg.`;
+    }
+
+    const newAssignment: MissionAssignment = {
+      id: `${rocketId}-${Date.now()}`,
+      rocketId,
+      rocketName: target.full_name,
+      missionName: mission.missionName,
+      orbitalDestination: mission.orbitalDestination,
+      payloadKg: mission.payloadKg,
+      launchDate: mission.launchDate,
+      createdAt: new Date().toISOString(),
+    };
+
+    setMissionsByRocketId((prev) => ({
+      ...prev,
+      [rocketId]: newAssignment,
+    }));
+
+    return null;
+  };
+
+  const handleRestoreInitialFleet = () => {
+    setMissionsByRocketId({});
+    try {
+      localStorage.removeItem(MISSIONS_STORAGE_KEY);
+    } catch {
+      // Ignorar errores de almacenamiento
+    }
+  };
+
   const toggleFavorite = (id: number) => {
     setFavoriteIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
@@ -102,7 +182,10 @@ export function App() {
       <Header
         totalCount={filteredRockets.length}
         favoritesCount={favoriteIds.length}
+        missionsCount={Object.keys(missionsByRocketId).length}
+        onRestoreFleet={handleRestoreInitialFleet}
       />
+
       <FilterPanel
         filters={{ searchQuery, selectedFamily, selectedState, onlyFavorites }}
         families={families}
@@ -129,6 +212,7 @@ export function App() {
                 vessel={rocket}
                 isFavorite={favoriteIds.includes(rocket.id)}
                 onToggleFavorite={toggleFavorite}
+                onSelectVessel={(v) => setSelectedVesselId(v.id)}
               />
             ))}
           </main>
@@ -147,6 +231,15 @@ export function App() {
           </div>
         </aside>
       </div>
+
+      <ShipDetailModal
+        vessel={selectedVessel}
+        assignedMission={
+          selectedVessel ? missionsByRocketId[selectedVessel.id] : undefined
+        }
+        onClose={() => setSelectedVesselId(null)}
+        onAssignMission={handleAssignMission}
+      />
     </div>
   );
 }

@@ -4,12 +4,14 @@ interface VesselCardProps {
   vessel: Rocket;
   isFavorite?: boolean;
   onToggleFavorite?: (id: number) => void;
+  onSelectVessel?: (vessel: Rocket) => void;
 }
 
 export function VesselCard({
   vessel,
   isFavorite = false,
   onToggleFavorite,
+  onSelectVessel,
 }: VesselCardProps) {
   const leoLabel =
     vessel.leo_capacity !== null
@@ -45,11 +47,19 @@ export function VesselCard({
       <p>Capacidad LEO: {leoLabel}</p>
       <p>Lanzamientos exitosos / totales: {launchesLabel}</p>
       {vessel.description && <p>{vessel.description}</p>}
-      {onToggleFavorite && (
-        <button type="button" onClick={() => onToggleFavorite(vessel.id)}>
-          {isFavorite ? "Quitar Favorito" : "Agregar Favorito"}
-        </button>
-      )}
+
+      <div style={{ display: "flex", flexDirection: "column", gap: "0.45rem" }}>
+        {onSelectVessel && (
+          <button type="button" onClick={() => onSelectVessel(vessel)}>
+            Ver detalle / Misión
+          </button>
+        )}
+        {onToggleFavorite && (
+          <button type="button" onClick={() => onToggleFavorite(vessel.id)}>
+            {isFavorite ? "Quitar Favorito" : "Agregar Favorito"}
+          </button>
+        )}
+      </div>
     </article>
   );
 }
