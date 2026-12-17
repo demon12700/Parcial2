@@ -22,6 +22,7 @@ const ROCKET_STATES: Array<RocketState | "All"> = [
   "All",
   "Activo",
   "En misión",
+  "Inactivo",
 ];
 
 export function FilterPanel({

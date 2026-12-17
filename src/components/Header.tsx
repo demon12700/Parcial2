@@ -32,11 +32,11 @@ export function Header({
 
   const avgSuccessRate =
     unitsWithLaunches.length > 0
-      ? unitsWithLaunches.reduce((acc, r) => {
+      ? (unitsWithLaunches.reduce((acc, r) => {
           const total = r.total_launch_count ?? 1;
           const ok = r.successful_launch_count ?? 0;
           return acc + (ok / total) * 100;
-        }, 0) / unitsWithLaunches.length
+        }, 0) / unitsWithLaunches.length)
       : null;
 
   return (

@@ -139,7 +139,8 @@ export function ShipDetailModal({
               {vessel.full_name}
             </h2>
             <p style={{ margin: "0.25rem 0 0", color: "var(--text-muted)" }}>
-              Fabricante: {vessel.manufacturer ?? "Desconocido"} · Estado: <strong>{vessel.state}</strong>
+              Fabricante: {vessel.manufacturer ?? "Desconocido"} · Estado:{" "}
+              <strong>{vessel.state}</strong>
             </p>
           </div>
           <button type="button" onClick={onClose}>
