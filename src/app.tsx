@@ -1,13 +1,17 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { Rocket } from "./types/RocketsType.ts";
+import type { Launch } from "./types/LaunchesType.ts";
 import type { NaveCategoria } from "./types/naves.ts";
 import { fetchRockets } from "./data/rockets.ts";
+import { fetchLaunches } from "./data/launches.ts";
 import { Header } from "./components/Header.tsx";
 import { FilterPanel } from "./components/FilterPanel.tsx";
 import { VesselCard } from "./components/NaveCard.tsx";
+import { LaunchList } from "./components/LaunchList.tsx";
 
 export function App() {
   const [rockets, setRockets] = useState<Rocket[]>([]);
+  const [launches, setLaunches] = useState<Launch[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -16,9 +20,15 @@ export function App() {
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [favoriteIds, setFavoriteIds] = useState<number[]>([]);
 
+  const rocketsSectionRef = useRef<HTMLElement | null>(null);
+  const [launchesMaxHeight, setLaunchesMaxHeight] = useState<number | undefined>(undefined);
+
   useEffect(() => {
-    fetchRockets()
-      .then(setRockets)
+    Promise.all([fetchRockets(), fetchLaunches()])
+      .then(([rocketsData, launchesData]) => {
+        setRockets(rocketsData);
+        setLaunches(launchesData);
+      })
       .catch((err: Error) => setError(err.message))
       .finally(() => setLoading(false));
   }, []);
@@ -45,6 +55,22 @@ export function App() {
     });
   }, [rockets, searchQuery, selectedCategory, onlyFavorites, favoriteIds]);
 
+  useEffect(() => {
+    const el = rocketsSectionRef.current;
+    if (!el) return;
+
+    const updateHeight = () => {
+      setLaunchesMaxHeight(el.getBoundingClientRect().height);
+    };
+
+    updateHeight();
+
+    const observer = new ResizeObserver(updateHeight);
+    observer.observe(el);
+
+    return () => observer.disconnect();
+  }, [loading, error, filteredRockets.length]);
+
   const toggleFavorite = (id: number) => {
     setFavoriteIds((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
@@ -57,7 +83,7 @@ export function App() {
     setOnlyFavorites(false);
   };
 
-  if (loading) return <p className="empty-state">Cargando rockets...</p>;
+  if (loading) return <p className="empty-state">Cargando flota y lanzamientos...</p>;
   if (error) return <p className="empty-state">Error: {error}</p>;
 
   return (
@@ -73,16 +99,41 @@ export function App() {
         onToggleFavorites={() => setOnlyFavorites((prev) => !prev)}
         onResetFilters={resetFilters}
       />
-      <main className="vessel-grid">
-        {filteredRockets.map((rocket) => (
-          <VesselCard
-            key={rocket.id}
-            vessel={rocket}
-            isFavorite={favoriteIds.includes(rocket.id)}
-            onToggleFavorite={toggleFavorite}
-          />
-        ))}
-      </main>
+
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "minmax(0, 3fr) minmax(280px, 1fr)",
+          gap: "1.5rem",
+          alignItems: "start",
+        }}
+      >
+        <section ref={rocketsSectionRef} aria-label="Rockets">
+          <main className="vessel-grid">
+            {filteredRockets.map((rocket) => (
+              <VesselCard
+                key={rocket.id}
+                vessel={rocket}
+                isFavorite={favoriteIds.includes(rocket.id)}
+                onToggleFavorite={toggleFavorite}
+              />
+            ))}
+          </main>
+        </section>
+
+        <aside aria-label="Upcoming Launches">
+          <h2>Upcoming Launches</h2>
+          <div
+            style={{
+              maxHeight: launchesMaxHeight ? `${launchesMaxHeight}px` : "none",
+              overflowY: "auto",
+              paddingRight: "0.25rem",
+            }}
+          >
+            <LaunchList launches={launches} />
+          </div>
+        </aside>
+      </div>
     </div>
   );
 }
