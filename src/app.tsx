@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import type { Rocket } from "./types/RocketsType.ts";
+import type { Rocket, RocketState } from "./types/RocketsType.ts";
 import type { Launch } from "./types/launchesType.ts";
-import type { NaveCategoria } from "./types/naves.ts";
 import { fetchRockets } from "./data/rockets.ts";
 import { fetchLaunches } from "./data/Launches.ts";
 import { Header } from "./components/Header.tsx";
@@ -16,7 +15,8 @@ export function App() {
   const [error, setError] = useState<string | null>(null);
 
   const [searchQuery, setSearchQuery] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<NaveCategoria | "All">("All");
+  const [selectedFamily, setSelectedFamily] = useState("All");
+  const [selectedState, setSelectedState] = useState<RocketState | "All">("All");
   const [onlyFavorites, setOnlyFavorites] = useState(false);
   const [favoriteIds, setFavoriteIds] = useState<number[]>([]);
 
@@ -33,6 +33,15 @@ export function App() {
       .finally(() => setLoading(false));
   }, []);
 
+  const families = useMemo(() => {
+    const unique = new Set(
+      rockets
+        .map((rocket) => rocket.family.trim())
+        .filter((family) => family.length > 0)
+    );
+    return Array.from(unique).sort((a, b) => a.localeCompare(b));
+  }, [rockets]);
+
   const filteredRockets = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
 
@@ -41,19 +50,20 @@ export function App() {
         !query ||
         rocket.full_name.toLowerCase().includes(query) ||
         rocket.name.toLowerCase().includes(query) ||
+        rocket.family.toLowerCase().includes(query) ||
         (rocket.manufacturer ?? "").toLowerCase().includes(query);
 
-      const matchesCategory =
-        selectedCategory === "All" ||
-        (selectedCategory === "Scout" && rocket.reusable) ||
-        (selectedCategory === "Carga" && !rocket.reusable) ||
-        rocket.family.toLowerCase().includes(selectedCategory.toLowerCase());
+      const matchesFamily =
+        selectedFamily === "All" || rocket.family === selectedFamily;
+
+      const matchesState =
+        selectedState === "All" || rocket.state === selectedState;
 
       const matchesFavorite = !onlyFavorites || favoriteIds.includes(rocket.id);
 
-      return matchesSearch && matchesCategory && matchesFavorite;
+      return matchesSearch && matchesFamily && matchesState && matchesFavorite;
     });
-  }, [rockets, searchQuery, selectedCategory, onlyFavorites, favoriteIds]);
+  }, [rockets, searchQuery, selectedFamily, selectedState, onlyFavorites, favoriteIds]);
 
   useEffect(() => {
     const el = rocketsSectionRef.current;
@@ -79,7 +89,8 @@ export function App() {
 
   const resetFilters = () => {
     setSearchQuery("");
-    setSelectedCategory("All");
+    setSelectedFamily("All");
+    setSelectedState("All");
     setOnlyFavorites(false);
   };
 
@@ -93,9 +104,11 @@ export function App() {
         favoritesCount={favoriteIds.length}
       />
       <FilterPanel
-        filters={{ searchQuery, selectedCategory, onlyFavorites }}
+        filters={{ searchQuery, selectedFamily, selectedState, onlyFavorites }}
+        families={families}
         onSearchChange={setSearchQuery}
-        onCategoryChange={setSelectedCategory}
+        onFamilyChange={setSelectedFamily}
+        onStateChange={setSelectedState}
         onToggleFavorites={() => setOnlyFavorites((prev) => !prev)}
         onResetFilters={resetFilters}
       />
@@ -103,7 +116,7 @@ export function App() {
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "minmax(0, 3fr) minmax(280px, 1fr)",
+          gridTemplateColumns: "minmax(0, 3fr) minmax(300px, 1fr)",
           gap: "1.5rem",
           alignItems: "start",
         }}

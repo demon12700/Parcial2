@@ -1,27 +1,49 @@
 import type { ChangeEvent } from "react";
-import type { FilterPanelProps, NaveCategoria } from "../types/naves.ts";
+import type { RocketState } from "../types/RocketsType.ts";
 
-const CATEGORIES: Array<NaveCategoria | "All"> = [
+export interface RocketFilterValues {
+  searchQuery: string;
+  selectedFamily: string;
+  selectedState: RocketState | "All";
+  onlyFavorites: boolean;
+}
+
+interface RocketFilterPanelProps {
+  filters: RocketFilterValues;
+  families: string[];
+  onSearchChange: (value: string) => void;
+  onFamilyChange: (family: string) => void;
+  onStateChange: (state: RocketState | "All") => void;
+  onToggleFavorites: () => void;
+  onResetFilters: () => void;
+}
+
+const ROCKET_STATES: Array<RocketState | "All"> = [
   "All",
-  "Crucero",
-  "Scout",
-  "Estacion",
-  "Carga",
+  "Activo",
+  "Inactivo",
+  "En misión",
 ];
 
 export function FilterPanel({
   filters,
+  families,
   onSearchChange,
-  onCategoryChange,
+  onFamilyChange,
+  onStateChange,
   onToggleFavorites,
   onResetFilters,
-}: FilterPanelProps) {
+}: RocketFilterPanelProps) {
   const handleInputChange = (event: ChangeEvent<HTMLInputElement>): void => {
     onSearchChange(event.target.value);
   };
 
-  const handleSelectChange = (event: ChangeEvent<HTMLSelectElement>): void => {
-    onCategoryChange(event.target.value as NaveCategoria | "All");
+  const handleFamilySelect = (event: ChangeEvent<HTMLSelectElement>): void => {
+    onFamilyChange(event.target.value);
+  };
+
+  const handleStateSelect = (event: ChangeEvent<HTMLSelectElement>): void => {
+    onStateChange(event.target.value as RocketState | "All");
   };
 
   return (
@@ -30,20 +52,40 @@ export function FilterPanel({
         type="text"
         value={filters.searchQuery}
         onChange={handleInputChange}
-        placeholder="Search by name or code..."
+        placeholder="Buscar por nombre, fabricante o clase..."
       />
-      <select value={filters.selectedCategory} onChange={handleSelectChange}>
-        {CATEGORIES.map((category: NaveCategoria | "All") => (
-          <option key={category} value={category}>
-            {category}
+
+      <select
+        aria-label="Clase o familia"
+        value={filters.selectedFamily}
+        onChange={handleFamilySelect}
+      >
+        <option value="All">Todas las clases</option>
+        {families.map((family) => (
+          <option key={family} value={family}>
+            {family}
           </option>
         ))}
       </select>
+
+      <select
+        aria-label="Estado operativo"
+        value={filters.selectedState}
+        onChange={handleStateSelect}
+      >
+        {ROCKET_STATES.map((state) => (
+          <option key={state} value={state}>
+            {state === "All" ? "Todos los estados" : state}
+          </option>
+        ))}
+      </select>
+
       <button type="button" onClick={onToggleFavorites}>
-        {filters.onlyFavorites ? "All Vessels" : "Only Favorites"}
+        {filters.onlyFavorites ? "Todos los lanzadores" : "Solo favoritos"}
       </button>
+
       <button type="button" onClick={onResetFilters}>
-        Reset
+        Limpiar filtros
       </button>
     </section>
   );
