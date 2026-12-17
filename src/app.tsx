@@ -8,9 +8,11 @@ import { Header } from "./components/Header.tsx";
 import { FilterPanel } from "./components/FilterPanel.tsx";
 import { VesselCard } from "./components/NaveCard.tsx";
 import { LaunchList } from "./components/LaunchList.tsx";
+import { MissionLog } from "./components/MissionLog.tsx";
 import { ShipDetailModal } from "./components/ShipDetailModal.tsx";
 
 const MISSIONS_STORAGE_KEY = "aegis_assigned_missions_v1";
+const HISTORY_STORAGE_KEY = "aegis_completed_missions_v1";
 
 function loadSavedMissions(): Record<number, MissionAssignment> {
   try {
@@ -22,10 +24,23 @@ function loadSavedMissions(): Record<number, MissionAssignment> {
   }
 }
 
+function loadCompletedMissions(): MissionAssignment[] {
+  try {
+    const raw = localStorage.getItem(HISTORY_STORAGE_KEY);
+    if (!raw) return [];
+    return JSON.parse(raw) as MissionAssignment[];
+  } catch {
+    return [];
+  }
+}
+
 export function App() {
   const [baseRockets, setBaseRockets] = useState<Rocket[]>([]);
   const [missionsByRocketId, setMissionsByRocketId] = useState<Record<number, MissionAssignment>>(
     () => loadSavedMissions()
+  );
+  const [completedMissions, setCompletedMissions] = useState<MissionAssignment[]>(
+    () => loadCompletedMissions()
   );
   const [launches, setLaunches] = useState<Launch[]>([]);
   const [loading, setLoading] = useState(true);
@@ -55,9 +70,17 @@ export function App() {
     try {
       localStorage.setItem(MISSIONS_STORAGE_KEY, JSON.stringify(missionsByRocketId));
     } catch {
-      // Ignorar errores de cuota/almacenamiento si ocurren
+      // Ignorar errores de almacenamiento
     }
   }, [missionsByRocketId]);
+
+  useEffect(() => {
+    try {
+      localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(completedMissions));
+    } catch {
+      // Ignorar errores de almacenamiento
+    }
+  }, [completedMissions]);
 
   const rockets = useMemo<Rocket[]>(() => {
     return baseRockets.map((rocket) =>
@@ -66,6 +89,11 @@ export function App() {
         : rocket
     );
   }, [baseRockets, missionsByRocketId]);
+
+  const activeMissionsList = useMemo(
+    () => Object.values(missionsByRocketId),
+    [missionsByRocketId]
+  );
 
   const selectedVessel = useMemo(
     () => rockets.find((r) => r.id === selectedVesselId) ?? null,
@@ -152,10 +180,24 @@ export function App() {
     return null;
   };
 
+  const handleCompleteMission = (rocketId: number) => {
+    const current = missionsByRocketId[rocketId];
+    if (!current) return;
+
+    setCompletedMissions((prev) => [current, ...prev]);
+    setMissionsByRocketId((prev) => {
+      const next = { ...prev };
+      delete next[rocketId];
+      return next;
+    });
+  };
+
   const handleRestoreInitialFleet = () => {
     setMissionsByRocketId({});
+    setCompletedMissions([]);
     try {
       localStorage.removeItem(MISSIONS_STORAGE_KEY);
+      localStorage.removeItem(HISTORY_STORAGE_KEY);
     } catch {
       // Ignorar errores de almacenamiento
     }
@@ -182,21 +224,25 @@ export function App() {
       <Header
         totalCount={filteredRockets.length}
         favoritesCount={favoriteIds.length}
-        missionsCount={Object.keys(missionsByRocketId).length}
+        missionsCount={activeMissionsList.length}
+        rockets={rockets}
         onRestoreFleet={handleRestoreInitialFleet}
       />
 
-      <FilterPanel
-        filters={{ searchQuery, selectedFamily, selectedState, onlyFavorites }}
-        families={families}
-        onSearchChange={setSearchQuery}
-        onFamilyChange={setSelectedFamily}
-        onStateChange={setSelectedState}
-        onToggleFavorites={() => setOnlyFavorites((prev) => !prev)}
-        onResetFilters={resetFilters}
-      />
+      <div className="no-print">
+        <FilterPanel
+          filters={{ searchQuery, selectedFamily, selectedState, onlyFavorites }}
+          families={families}
+          onSearchChange={setSearchQuery}
+          onFamilyChange={setSelectedFamily}
+          onStateChange={setSelectedState}
+          onToggleFavorites={() => setOnlyFavorites((prev) => !prev)}
+          onResetFilters={resetFilters}
+        />
+      </div>
 
       <div
+        className="main-layout no-print"
         style={{
           display: "grid",
           gridTemplateColumns: "minmax(0, 3fr) minmax(300px, 1fr)",
@@ -231,6 +277,12 @@ export function App() {
           </div>
         </aside>
       </div>
+
+      <MissionLog
+        activeMissions={activeMissionsList}
+        completedMissions={completedMissions}
+        onCompleteMission={handleCompleteMission}
+      />
 
       <ShipDetailModal
         vessel={selectedVessel}
