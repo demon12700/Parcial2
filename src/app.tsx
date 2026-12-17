@@ -1,9 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { Rocket } from "./types/RocketsType.ts";
-import type { Launch } from "./types/LaunchesType.ts";
+import type { Launch } from "./types/launchesType.ts";
 import type { NaveCategoria } from "./types/naves.ts";
 import { fetchRockets } from "./data/rockets.ts";
-import { fetchLaunches } from "./data/launches.ts";
+import { fetchLaunches } from "./data/Launches.ts";
 import { Header } from "./components/Header.tsx";
 import { FilterPanel } from "./components/FilterPanel.tsx";
 import { VesselCard } from "./components/NaveCard.tsx";

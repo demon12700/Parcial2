@@ -36,4 +36,4 @@ export async function CargarCohetes() {
     return Launches;
   }
 
-  CargarLanzamientos()
+ CargarCohetes()
